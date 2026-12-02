@@ -1,8 +1,11 @@
-// Shape of the private London trip data.
+// Shape of the private trip data for /london.
 //
 // The real values never live in this public repository. They are stored as the
 // Worker secret TRIP_DATA and served by worker/trip.ts only after the family
 // passcode checks out. See docs/LONDON-TRIP-PAGE.md.
+
+/** Where the page asks for the trip. Shared by the page and worker/trip.ts. */
+export const TRIP_API_PATH = "/london/api/trip";
 
 /** An ISO 8601 timestamp with its UTC offset, e.g. "2030-01-01T09:00:00-06:00". */
 export type Instant = string;
@@ -65,6 +68,8 @@ export type TripData = {
   version: 1;
   title: string;
   tagline: string;
+  /** IANA time zone of the destination; decides which itinerary day is "today". */
+  localTz: string;
   tour: { name: string; dates: string; hotelArea?: string; url?: string };
   /** The main countdown target. */
   countdown: TripCountdown;

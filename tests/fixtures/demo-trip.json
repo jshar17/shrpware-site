@@ -2,6 +2,7 @@
   "version": 1,
   "title": "Demo Trip",
   "tagline": "Placeholder content for tests and local design work.",
+  "localTz": "Europe/London",
   "tour": {
     "name": "Sample Tour",
     "dates": "Sun Jun 6 – Sun Jun 13",

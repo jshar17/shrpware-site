@@ -9,7 +9,9 @@
 // The page POSTs { passcode } to TRIP_API_PATH and renders the JSON it gets back.
 // See docs/LONDON-TRIP-PAGE.md for setup and updates.
 
-export const TRIP_API_PATH = "/london/api/trip";
+import { TRIP_API_PATH } from "../app/london/trip-types";
+
+export { TRIP_API_PATH };
 
 export interface TripEnv {
   TRIP_PASSCODE?: string;

@@ -44,6 +44,7 @@ test("renders every public content route", async () => {
     "/support",
     "/press",
     "/splash",
+    "/london",
   ];
 
   for (const route of routes) {
@@ -373,6 +374,20 @@ test("keeps required brand and product assets in the deployable tree", async () 
   ]) {
     await access(new URL(path, import.meta.url));
   }
+});
+
+test("keeps the London page private until the passcode is entered", async () => {
+  const response = await fetchPath("/london", { headers: { accept: "text/html" } });
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /<meta name="robots" content="noindex, nofollow"/);
+  assert.match(html, /Family passcode/);
+  // The server-rendered page is only the gate: no trip data, no secret names.
+  assert.doesNotMatch(html, /TRIP_(PASSCODE|DATA)/);
+  assert.doesNotMatch(html, /Demo Trip|showNight|checklist/);
+
+  const sitemap = await (await fetchPath("/sitemap.xml")).text();
+  assert.doesNotMatch(sitemap, /\/london/);
 });
 
 test("serves the private London trip only with the family passcode", async () => {

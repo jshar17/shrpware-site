@@ -1,0 +1,429 @@
+/* /london: a private family trip page. Everything is scoped under .london.
+   Base resets use :where() so they stay as light as the global element rules
+   they override and any class below wins.
+
+   Palette: Thames night (ink), London-bus red, theatre brass, Thames teal,
+   overcast-London sky for the body, and warm paper for tickets and postcards.
+   Type: Libre Caslon (display + text) with Geist for small interface text. */
+
+.london {
+  --ln-night: #0b1630;
+  --ln-ink: #13213c;
+  --ln-deep: #0a1428;
+  --ln-overcast: #e4e9ef;
+  --ln-cloud: #d3dbe5;
+  --ln-paper: #f6f1e4;
+  --ln-bus: #cf2027;
+  --ln-brass: #b98a22;
+  --ln-brass-soft: #ebc766;
+  --ln-teal: #17696a;
+  --ln-muted: #4a5870;
+  --ln-tile: #22262d;
+  --ln-tile-ink: #f3ecd6;
+  --ln-sky-h: clamp(150px, 25vw, 330px);
+  --ln-serif: var(--font-caslon-text), "Libre Caslon Text", Georgia, "Times New Roman", serif;
+  --ln-display: var(--font-caslon-display), "Libre Caslon Display", Georgia, serif;
+  --ln-ui: var(--font-geist-sans), "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  min-height: 100vh;
+  background: var(--ln-overcast);
+  color: var(--ln-ink);
+  font-family: var(--ln-serif);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+:where(.london) :is(h1, h2, h3, p, dl, dd, ul, ol) { margin: 0; }
+:where(.london) :is(h1, h2, h3) { font-family: var(--ln-display); font-weight: 400; letter-spacing: 0; text-wrap: balance; }
+:where(.london) p { color: inherit; line-height: inherit; }
+:where(.london) ul, :where(.london) ol { list-style: none; padding: 0; }
+:where(.london) a { color: var(--ln-teal); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+:where(.london) a:hover { text-decoration-thickness: 2px; }
+.london :focus-visible { outline: 3px solid var(--ln-brass-soft); outline-offset: 3px; border-radius: 4px; }
+
+.london .sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ---------- night sky ---------- */
+
+.london .sky {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color: #e8edf5;
+  /* The horizon warms toward dawn as departure gets closer (--dawn goes 0 → 1). */
+  background: linear-gradient(
+    180deg,
+    #060d20 0%,
+    var(--ln-night) 42%,
+    color-mix(in oklab, #1f3460, #6a4a7a calc(var(--dawn, 0) * 60%)) 72%,
+    color-mix(in oklab, #2a4170, #e58c5c calc(var(--dawn, 0) * 85%)) 100%
+  );
+}
+.london .sky-gate { min-height: 100svh; display: flex; flex-direction: column; }
+
+.london .stars { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.london .star { fill: #fff; opacity: .7; }
+.london .twinkle { animation: ln-twinkle 6s ease-in-out infinite; }
+.london .moon { fill: #f3ead0; }
+@keyframes ln-twinkle { 0%, 100% { opacity: .75; } 50% { opacity: .15; } }
+
+.london .skyline { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: var(--ln-sky-h); display: block; z-index: -1; }
+.london .sky-far { fill: #1e3157; opacity: .9; }
+.london .sky-near { fill: var(--ln-deep); }
+.london .clock-face { fill: #f1d48a; }
+.london .clock-hands { stroke: var(--ln-deep); stroke-width: 2.2; stroke-linecap: round; fill: none; }
+.london .lit { fill: #f1c86a; opacity: .8; }
+.london .wheel { transform-box: fill-box; transform-origin: center; animation: ln-spin 240s linear infinite; }
+.london .wheel-rim { fill: none; stroke: var(--ln-deep); stroke-width: 5; }
+.london .wheel-rim.thin { stroke-width: 2; }
+.london .wheel-spoke { stroke: var(--ln-deep); stroke-width: 1.6; }
+.london .wheel-pod, .london .wheel-hub { fill: var(--ln-deep); }
+.london .ripple { stroke: #ffffff1f; stroke-width: 2; stroke-linecap: round; }
+.london .reflection { stroke: #f1c86a40; stroke-width: 3; stroke-linecap: round; }
+@keyframes ln-spin { to { transform: rotate(360deg); } }
+
+/* ---------- departure board ---------- */
+
+.london .board {
+  display: inline-flex;
+  flex-direction: column;
+  gap: clamp(.8rem, 2vw, 1.1rem);
+  padding: clamp(.8rem, 2.4vw, 1.4rem);
+  border-radius: 14px;
+  background: linear-gradient(#15181d, #0f1114);
+  box-shadow: 0 0 0 1px #ffffff12, inset 0 1px 0 #ffffff10, 0 34px 60px -24px #000c;
+}
+.london .board-label {
+  --tile-w: clamp(1.05rem, 3.7vw, 1.75rem);
+  display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem .85rem;
+  font-size: calc(var(--tile-w) * .98);
+}
+.london .board-word { display: inline-flex; gap: 2px; }
+.london .board-digits {
+  --tile-w: clamp(1.85rem, 7.4vw, 4.4rem);
+  display: flex; justify-content: center; gap: clamp(.5rem, 2.2vw, 1.4rem);
+  font-size: calc(var(--tile-w) * 1.05);
+}
+.london .board-digits:empty { display: none; }
+.london .board-group { display: flex; flex-direction: column; align-items: center; gap: .45rem; }
+.london .board-tiles { display: inline-flex; gap: 3px; }
+.london .board-unit { font-family: var(--ln-ui); font-size: .8rem; line-height: 1; color: #f3ecd699; }
+.london .board-gate .board-label { --tile-w: clamp(1.5rem, 6vw, 2.4rem); }
+
+.london .flap {
+  position: relative;
+  display: inline-block;
+  width: var(--tile-w);
+  height: calc(var(--tile-w) * 1.42);
+  perspective: 420px;
+  font-family: var(--ln-ui);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ln-tile-ink);
+}
+.london .flap-leaf { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; backface-visibility: hidden; }
+.london .flap-top { top: 0; border-radius: 4px 4px 0 0; transform-origin: 50% 100%; background: linear-gradient(#2c3139, var(--ln-tile)); }
+.london .flap-bottom { bottom: 0; border-radius: 0 0 4px 4px; transform-origin: 50% 0; background: linear-gradient(#1f2329, #1a1d22); }
+.london .flap-leaf > span { position: absolute; left: 0; right: 0; height: 200%; display: flex; align-items: center; justify-content: center; line-height: 1; }
+.london .flap-top > span { top: 0; }
+.london .flap-bottom > span { bottom: 0; }
+.london .flap::after { content: ""; position: absolute; left: 0; right: 0; top: calc(50% - .5px); height: 1px; background: #000b; z-index: 3; }
+.london .flap-falling { z-index: 2; animation: ln-fall .15s ease-in forwards; }
+.london .flap-landing { z-index: 2; transform: rotateX(90deg); animation: ln-land .15s .15s ease-out forwards; }
+@keyframes ln-fall { to { transform: rotateX(-90deg); } }
+@keyframes ln-land { to { transform: rotateX(0deg); } }
+
+/* ---------- gate ---------- */
+
+.london .gate {
+  flex: 1;
+  width: min(100%, 30rem);
+  margin: 0 auto;
+  padding: clamp(3rem, 14vh, 8rem) 1.25rem calc(var(--ln-sky-h) + 2rem);
+  text-align: center;
+}
+.london .gate-title { margin: 1.6rem 0 1.5rem; font-size: clamp(2.4rem, 9vw, 3.5rem); line-height: 1.05; color: #f6efdc; }
+.london .gate-form { text-align: left; }
+.london .gate-form label { display: block; margin-bottom: .5rem; font-family: var(--ln-ui); font-size: .95rem; color: #dfe6f1; }
+.london .gate-row { display: flex; gap: .5rem; }
+.london .gate-row input {
+  flex: 1; min-width: 0; padding: .8rem 1rem; border: 1px solid #ffffff40; border-radius: 10px;
+  background: #0a1428b3; color: #fff; font: 500 1.05rem/1.2 var(--ln-ui);
+}
+.london .gate-row button, .london .foot-forget { font-family: var(--ln-ui); cursor: pointer; }
+.london .gate-row button {
+  padding: .8rem 1.15rem; border: 0; border-radius: 10px; background: var(--ln-bus); color: #fff; font-weight: 600; font-size: 1rem; white-space: nowrap;
+}
+.london .gate-row button:disabled { opacity: .55; cursor: default; }
+.london .gate-problem { min-height: 1.5em; margin-top: .8rem; font-family: var(--ln-ui); font-size: .95rem; color: #ffcdbd; }
+.london .is-wrong .gate-row { animation: ln-shake .4s ease-in-out; }
+@keyframes ln-shake { 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
+
+/* ---------- hero ---------- */
+
+.london .hero {
+  position: relative;
+  width: min(100%, 72rem);
+  margin: 0 auto;
+  padding: clamp(2.75rem, 8vh, 5rem) 1rem calc(var(--ln-sky-h) + 1.5rem);
+  text-align: center;
+}
+.london .hero-title { font-size: clamp(3.6rem, 14vw, 8.5rem); line-height: .92; color: #f7f0dd; }
+.london .hero-tagline { max-width: 32ch; margin: .9rem auto 2.25rem; font-style: italic; font-size: clamp(1.1rem, 2.6vw, 1.4rem); line-height: 1.45; color: #e8edf5d9; }
+.london .hero-when { margin-top: 1rem; font-family: var(--ln-ui); font-size: .95rem; color: #e8edf5b3; }
+.london .clocks { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem 1.75rem; margin-top: 1.6rem; font-size: 1.05rem; color: #e8edf5d9; }
+.london .clocks strong { font-family: var(--ln-ui); font-weight: 600; font-variant-numeric: tabular-nums; color: #f7f0dd; }
+
+.london .wait { width: min(100%, 34rem); margin: 2.4rem auto 0; }
+.london .wait-road { position: relative; height: 6px; margin-top: 40px; border-radius: 3px; background: #ffffff24; }
+.london .wait-done { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: linear-gradient(90deg, var(--ln-brass), var(--ln-brass-soft)); }
+.london .wait-bus { position: absolute; bottom: 3px; width: 56px; transform: translateX(-50%); }
+.london .bus { display: block; width: 100%; height: auto; }
+.london .bus-body { fill: var(--ln-bus); }
+.london .bus-stripe { fill: #f3ecd6; opacity: .9; }
+.london .bus-window { fill: #f8e3a6; }
+.london .bus-door { fill: #7d1418; }
+.london .bus-wheel { fill: #0d0f12; }
+.london .bus-hub { fill: #8b9099; }
+.london .wait-caption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; margin-top: .65rem; font-family: var(--ln-ui); font-size: .85rem; color: #e8edf5b3; }
+.london .wait-caption strong { font-weight: 600; color: #f7f0dd; }
+
+/* ---------- body ---------- */
+
+.london .trip { padding: clamp(3.5rem, 9vw, 6.5rem) 1.25rem clamp(2rem, 6vw, 4rem); }
+.london .part { width: min(100%, 60rem); margin: 0 auto clamp(4rem, 10vw, 7rem); }
+.london .part > h2 { margin-bottom: 1.6rem; font-size: clamp(2.1rem, 6vw, 3.2rem); line-height: 1.05; color: var(--ln-ink); }
+.london .part-lede { margin: -.6rem 0 2.2rem; max-width: 60ch; font-style: italic; color: var(--ln-muted); }
+
+/* crew: ink stamps */
+.london .crew { display: flex; flex-wrap: wrap; gap: 1.4rem 1.8rem; padding: .5rem 0; }
+.london .stamp {
+  display: flex; flex-direction: column; gap: .25rem; padding: .95rem 1.35rem 1rem;
+  border: 4px double currentColor; border-radius: 16px; color: var(--ln-bus); opacity: .92;
+}
+.london .stamp:nth-child(3n + 2) { color: var(--ln-teal); }
+.london .stamp:nth-child(3n) { color: #2c4c8c; }
+.london .stamp-names { font-family: var(--ln-display); font-size: clamp(1.5rem, 4.4vw, 1.9rem); line-height: 1.1; }
+.london .stamp-note { font-family: var(--ln-ui); font-size: .88rem; line-height: 1.35; }
+
+/* itinerary: one transit line, one stop per day */
+.london .route { --date-w: 3.6rem; --mark: 2.2rem; --gap: 1rem; position: relative; }
+.london .stop {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--date-w) var(--mark) minmax(0, 1fr);
+  column-gap: var(--gap);
+  padding-bottom: 2.4rem;
+}
+.london .stop::before {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 6px;
+  left: calc(var(--date-w) + var(--gap) + var(--mark) / 2 - 3px);
+  background: var(--ln-bus);
+}
+.london .stop:first-child::before { top: calc(var(--mark) / 2); }
+.london .stop:last-child::before { bottom: calc(100% - var(--mark) / 2); }
+.london .stop.is-past::before { opacity: .3; }
+.london .stop-date { display: flex; flex-direction: column; align-items: flex-end; line-height: 1; padding-top: .1rem; }
+.london .stop-weekday, .london .stop-month { font-family: var(--ln-ui); font-size: .78rem; color: var(--ln-muted); }
+.london .stop-num { margin: .15rem 0; font-family: var(--ln-display); font-size: 1.9rem; color: var(--ln-ink); }
+.london .stop-marker { position: relative; z-index: 1; width: var(--mark); height: var(--mark); }
+.london .stop-marker svg { display: block; width: 100%; height: 100%; }
+.london .m-disc { fill: var(--ln-overcast); stroke: var(--ln-bus); stroke-width: 3; }
+.london .m-dot { fill: var(--ln-bus); }
+.london .stop-free .m-dot { fill: var(--ln-overcast); }
+.london .stop-travel .m-disc { fill: var(--ln-ink); stroke: var(--ln-ink); }
+.london .stop-travel .m-glyph { fill: #fff; }
+.london .stop-show .m-disc { fill: var(--ln-brass-soft); stroke: var(--ln-brass); }
+.london .stop-show .m-glyph { fill: var(--ln-ink); }
+.london .stop.is-past .stop-body { opacity: .7; }
+.london .stop-body h3 { margin: .05rem 0 .3rem; font-size: clamp(1.4rem, 3.6vw, 1.7rem); line-height: 1.15; color: var(--ln-ink); }
+.london .stop-flag {
+  display: inline-block; margin-bottom: .45rem; padding: .18rem .6rem; border-radius: 999px;
+  background: var(--ln-bus); color: #fff; font-family: var(--ln-ui); font-size: .78rem; font-weight: 600; line-height: 1.3;
+}
+.london .stop.is-today .stop-body { margin: -.6rem 0 0 -.4rem; padding: .6rem .9rem 1rem; border-radius: 12px; background: #fff; box-shadow: 0 12px 28px -20px #13213c99; }
+.london .stop-daynum { margin-bottom: .45rem; font-family: var(--ln-ui); font-size: .85rem; font-weight: 600; color: var(--ln-teal); }
+.london .stop-summary { max-width: 60ch; }
+.london .stop-show .stop-body h3 { color: #6e4f0c; }
+
+.london .plans { display: grid; gap: .5rem; margin-top: .9rem; }
+.london .plan {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "time tag" "what what";
+  gap: .2rem .75rem;
+  padding: .65rem .85rem;
+  border-left: 4px solid var(--ln-teal);
+  border-radius: 4px 10px 10px 4px;
+  background: #ffffffb3;
+}
+.london .plan-idea { border-left-color: var(--ln-brass-soft); }
+.london .plan-option { border-left-color: #8d99ab; }
+.london .plan-time { grid-area: time; white-space: nowrap; font-family: var(--ln-ui); font-size: .9rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.london .plan-what { grid-area: what; display: flex; flex-direction: column; }
+.london .plan-label { font-weight: 700; line-height: 1.35; }
+.london .plan-note { color: var(--ln-muted); font-size: .97rem; line-height: 1.5; }
+.london .plan-tag {
+  grid-area: tag; justify-self: end; display: inline-flex; align-items: center; gap: .3rem;
+  font-family: var(--ln-ui); font-size: .78rem; color: var(--ln-muted); white-space: nowrap;
+}
+.london .plan-tag svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.london .plan-booked .plan-tag { color: var(--ln-teal); font-weight: 600; }
+.london .plan:not(:has(.plan-time)) { grid-template-areas: "tag tag" "what what"; }
+.london .plan:not(:has(.plan-time)) .plan-tag { justify-self: start; }
+
+/* show night: a theatre ticket */
+.london .ticket {
+  --stub: 7.5rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--stub);
+  max-width: 46rem;
+  border-radius: 14px;
+  background: var(--ln-paper);
+  box-shadow: 0 22px 44px -26px #13213ca6;
+}
+.london .ticket::before, .london .ticket::after {
+  content: ""; position: absolute; left: calc(100% - var(--stub) - 12px); width: 24px; height: 24px; border-radius: 50%; background: var(--ln-overcast);
+}
+.london .ticket::before { top: -12px; }
+.london .ticket::after { bottom: -12px; }
+.london .ticket-main { padding: 1.6rem 1.6rem 1.9rem; }
+.london .ticket-status { font-family: var(--ln-ui); font-size: .9rem; font-weight: 600; color: var(--ln-bus); }
+.london .ticket-title {
+  margin: .25rem 0 .55rem;
+  font-size: clamp(2.8rem, 10vw, 4.4rem);
+  line-height: .95;
+  color: #8a6514;
+  background: linear-gradient(100deg, #7d5a10 0%, #b8892a 38%, #8a6514 55%, #a97c1f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.london .ticket-when { font-size: 1.15rem; }
+.london .ticket-venue { display: flex; flex-direction: column; margin-top: .9rem; color: var(--ln-muted); }
+.london .ticket-venue span:first-child { color: var(--ln-ink); font-weight: 700; }
+.london .ticket-link { display: inline-block; margin-top: .35rem; font-family: var(--ln-ui); font-size: .95rem; }
+.london .ticket-seats { display: inline-block; margin-top: 1.2rem; padding: .55rem .8rem; border: 1.5px solid var(--ln-ink); border-radius: 8px; font-weight: 700; }
+.london .ticket-notes { display: grid; gap: .35rem; margin-top: 1rem; color: var(--ln-muted); }
+.london .ticket-notes li { position: relative; padding-left: 1.1rem; line-height: 1.5; }
+.london .ticket-notes li::before { content: ""; position: absolute; left: 0; top: .62em; width: .45rem; height: .45rem; border-radius: 50%; background: var(--ln-brass); }
+.london .ticket-stub {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2rem;
+  border-left: 2px dashed #13213c4d; border-radius: 0 14px 14px 0;
+  background: var(--ln-ink); color: #f7f0dd; font-family: var(--ln-ui);
+}
+.london .stub-month, .london .stub-time { font-size: .9rem; color: var(--ln-brass-soft); }
+.london .stub-day { font-family: var(--ln-display); font-size: 3.4rem; line-height: 1; }
+
+/* flights: boarding passes */
+.london .passes { display: grid; gap: 1.3rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); }
+.london .pass { display: flex; flex-direction: column; padding-bottom: 1.15rem; border-radius: 14px; background: #fff; box-shadow: 0 14px 30px -22px #13213cb3; overflow: hidden; }
+.london .pass-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .75rem 1.15rem; background: var(--ln-ink); color: #f7f0dd; font-family: var(--ln-ui); font-size: .85rem; }
+.london .pass-label { font-weight: 700; color: var(--ln-brass-soft); }
+.london .pass-who { text-align: right; }
+.london .pass-route { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: .6rem; padding: 1.2rem 1.15rem .5rem; }
+.london .pass-end { display: flex; flex-direction: column; min-width: 0; }
+.london .pass-to { align-items: flex-end; text-align: right; }
+.london .pass-code { font-family: var(--ln-display); font-size: 2.5rem; line-height: 1; color: var(--ln-ink); }
+.london .pass-time { margin-top: .3rem; font-family: var(--ln-ui); font-size: 1.05rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.london .pass-date { font-family: var(--ln-ui); font-size: .78rem; line-height: 1.3; color: var(--ln-muted); }
+.london .pass-path { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 4.5rem; }
+.london .pass-line { position: absolute; left: 0; right: 0; top: 11px; border-top: 2px dashed var(--ln-cloud); }
+.london .pass-path svg { position: relative; width: 24px; height: 24px; padding: 0 3px; background: #fff; fill: var(--ln-bus); }
+.london .pass-length { margin-top: .25rem; font-family: var(--ln-ui); font-size: .75rem; color: var(--ln-muted); }
+.london .pass-flight { padding: 0 1.15rem; margin-top: .6rem; }
+.london .pass-note { padding: 0 1.15rem; margin-top: .3rem; font-style: italic; color: var(--ln-muted); }
+
+/* checklist: stamps */
+.london .checklist-progress { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.3rem; font-family: var(--ln-ui); font-size: .95rem; color: var(--ln-muted); }
+.london .checklist-progress strong { color: var(--ln-ink); }
+.london .checklist-progress svg { flex: none; width: 56px; height: 56px; transform: rotate(-90deg); }
+.london .ring-track, .london .ring-fill { fill: none; stroke-width: 7; }
+.london .ring-track { stroke: var(--ln-cloud); }
+.london .ring-fill { stroke: var(--ln-teal); stroke-linecap: round; transition: stroke-dashoffset .5s ease; }
+.london .checks { display: grid; gap: .65rem; }
+.london .check { position: relative; padding: .95rem 1rem; border-radius: 12px; background: #fff; }
+.london .check.is-done { padding-right: 5.25rem; background: #ffffffb3; }
+.london .check-row { position: relative; display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); gap: .85rem; cursor: pointer; }
+.london .check-row input { position: absolute; z-index: 1; top: 0; left: 0; width: 1.6rem; height: 1.6rem; margin: 0; opacity: 0; cursor: pointer; }
+.london .check-box { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border: 2px solid var(--ln-ink); border-radius: 6px; background: #fff; }
+.london .check-box svg { width: 1rem; height: 1rem; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+.london .is-done .check-box { border-color: var(--ln-teal); background: var(--ln-teal); }
+.london .is-done .check-box svg { opacity: 1; }
+.london .check-row input:focus-visible + .check-box { outline: 3px solid var(--ln-brass); outline-offset: 2px; }
+.london .check-text { display: flex; flex-direction: column; }
+.london .check-label { font-weight: 700; line-height: 1.35; }
+.london .check-detail { color: var(--ln-muted); line-height: 1.5; }
+.london .check-link { display: inline-block; margin: .4rem 0 0 2.45rem; font-family: var(--ln-ui); font-size: .9rem; }
+.london .check-stamp {
+  position: absolute; top: 50%; right: 1rem; translate: 0 -50%; rotate: -9deg;
+  padding: .15rem .55rem; border: 2.5px solid var(--ln-bus); border-radius: 6px;
+  font-family: var(--ln-display); font-size: 1.05rem; color: var(--ln-bus); opacity: .9;
+}
+
+/* tips */
+.london .tips { display: grid; gap: 1.5rem 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.london .tip { padding-top: .85rem; border-top: 2px solid var(--ln-ink); }
+.london .tip dt { margin-bottom: .3rem; font-family: var(--ln-display); font-size: 1.4rem; line-height: 1.2; }
+.london .tip dd { line-height: 1.6; }
+.london .tip-source { display: block; margin-top: .4rem; font-family: var(--ln-ui); font-size: .82rem; color: var(--ln-muted); }
+
+/* places: postcards */
+.london .postcards { display: grid; gap: 1.6rem 1.4rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr)); padding: .4rem 0; }
+.london .postcard {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start;
+  min-height: 11.5rem; padding: 1.2rem 1.2rem 1.25rem; border-radius: 4px;
+  background: var(--ln-paper); box-shadow: 0 12px 26px -18px #13213cb3;
+}
+.london .postcard-stamp {
+  position: absolute; top: .9rem; right: .9rem; display: grid; place-items: center; width: 2.6rem; height: 3rem;
+  border: 2px dashed var(--ln-bus); border-radius: 3px; background: #fff;
+  font-family: var(--ln-display); font-size: 1.5rem; color: var(--ln-bus);
+}
+.london .postcard-mark {
+  margin-bottom: .7rem; padding: .1rem .6rem; border: 1.5px solid var(--ln-teal); border-radius: 999px; rotate: -3deg;
+  font-family: var(--ln-ui); font-size: .75rem; color: var(--ln-teal);
+}
+.london .postcard h3 { margin-bottom: .35rem; padding-right: 3.2rem; font-size: 1.45rem; line-height: 1.15; }
+.london .postcard p { margin-bottom: .8rem; }
+.london .postcard a { margin-top: auto; font-family: var(--ln-ui); font-size: .9rem; }
+
+/* footer */
+.london .trip-foot { padding: 2.6rem max(1.25rem, calc((100% - 60rem) / 2)) 3rem; background: var(--ln-deep); color: #cfd8e6; }
+.london .trip-foot a { color: var(--ln-brass-soft); }
+.london .foot-tour { font-size: 1.05rem; }
+.london .foot-note { margin-top: .6rem; max-width: 70ch; font-size: .95rem; color: #cfd8e6b3; }
+.london .foot-line {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+  margin-top: 1.6rem; padding-top: 1.2rem; border-top: 1px solid #ffffff1f; font-family: var(--ln-ui); font-size: .88rem;
+}
+.london .foot-forget { padding: .45rem .85rem; border: 1px solid #ffffff4d; border-radius: 8px; background: transparent; color: inherit; font-size: .88rem; }
+.london .foot-forget:hover { border-color: #ffffff99; }
+
+/* ---------- larger screens ---------- */
+
+@media (min-width: 640px) {
+  .london .route { --date-w: 4.4rem; --mark: 2.4rem; --gap: 1.4rem; }
+  .london .plan { grid-template-columns: 5.9rem minmax(0, 1fr) auto; grid-template-areas: "time what tag"; align-items: baseline; }
+  .london .plan:not(:has(.plan-time)) { grid-template-areas: "time what tag"; }
+  .london .plan:not(:has(.plan-time)) .plan-tag { justify-self: end; }
+}
+
+@media (max-width: 420px) {
+  .london .ticket { --stub: 5rem; }
+  .london .ticket-main { padding: 1.3rem 1.1rem 1.5rem; }
+  .london .stub-day { font-size: 2.4rem; }
+  .london .gate-row { flex-direction: column; }
+}
+
+/* ---------- motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .london .twinkle, .london .wheel, .london .flap-falling, .london .flap-landing, .london .is-wrong .gate-row { animation: none; }
+  .london .flap-landing { transform: none; }
+  .london .ring-fill { transition: none; }
+}
