@@ -1,11 +1,8 @@
 // Shape of the private trip data for /london.
 //
-// The real values never live in this public repository. They are stored as the
-// Worker secret TRIP_DATA and served by worker/trip.ts only after the family
-// passcode checks out. See docs/LONDON-TRIP-PAGE.md.
-
-/** Where the page asks for the trip. Shared by the page and worker/trip.ts. */
-export const TRIP_API_PATH = "/london/api/trip";
+// The real values are never committed in readable form. They ship sealed with
+// the family passcode in public/london/trip.sealed.json and are opened in the
+// browser (app/london/seal.mjs). See docs/LONDON-TRIP-PAGE.md.
 
 /** An ISO 8601 timestamp with its UTC offset, e.g. "2030-01-01T09:00:00-06:00". */
 export type Instant = string;
@@ -85,6 +82,3 @@ export type TripData = {
   picks: TripPick[];
   notes?: string;
 };
-
-/** Response of POST /london/api/trip when the passcode is wrong or the page is not set up. */
-export type TripError = { error: "bad-passcode" | "not-configured" | "bad-request" | "unavailable" };

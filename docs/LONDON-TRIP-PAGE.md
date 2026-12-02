@@ -1,8 +1,8 @@
 # /london — private family trip page
 
-A countdown and itinerary for a family trip, hidden behind a family passcode. It lives at `https://shrpware.com/london`. Nothing links to it, and it stays out of the sitemap and search results.
+A countdown and itinerary for a family trip, unlocked by a family passcode. It lives at `https://shrpware.com/london`. Nothing links to it, and it stays out of the sitemap and search results.
 
-This repository is public, so **no trip details may ever be committed**: no names, dates, flights, venues, seats, hotel, booking or order numbers. The page code must be generic. All trip content comes from the private API below at runtime.
+This repository is public, so the trip is **never committed in readable form**: no names, dates, flights, venues, seats, hotel, booking or order numbers. The page code is generic; all trip content comes from a sealed file that only the passcode opens.
 
 ## How it works
 
@@ -10,26 +10,15 @@ This repository is public, so **no trip details may ever be committed**: no name
 | --- | --- | --- |
 | Page design and code | `app/london/` | Yes |
 | Data shape (types only) | `app/london/trip-types.ts` | Yes |
-| Passcode check + data API | `worker/trip.ts`, wired in `worker/index.ts` | Yes (code only) |
+| Seal and open (PBKDF2 + AES-GCM) | `app/london/seal.mjs` | Yes (code only) |
+| The trip, sealed with the passcode | `public/london/trip.sealed.json` | Yes, but unreadable without the passcode |
 | Fake data for tests | `tests/fixtures/demo-trip.json` | Yes (placeholder only) |
-| Family passcode | Worker secret `TRIP_PASSCODE` | **No** |
-| Trip data | Worker secret `TRIP_DATA` | **No** |
-| Local copies | `/trip-data/`, `.dev.vars` (both git-ignored) | **No** |
+| The trip, readable | `/trip-data/trip-data.json` (git-ignored) | **No** |
+| The family passcode | Kept by the owner; shared in the family text | **No** |
 
-### API contract
+The page fetches `/london/trip.sealed.json` and opens it in the browser. The passcode is stretched with PBKDF2-SHA-256 (600,000 rounds) into an AES-256-GCM key, and a wrong passcode simply fails to open the file. Nothing about the trip passes through the Worker, and there are no Cloudflare secrets to manage.
 
-`POST /london/api/trip` with JSON body `{ "passcode": "..." }`
-
-| Status | Body | Meaning |
-| --- | --- | --- |
-| 200 | `TripData` (see `trip-types.ts`) | Passcode correct |
-| 401 | `{ "error": "bad-passcode" }` | Wrong passcode (answers after a short delay) |
-| 400 / 413 | `{ "error": "bad-request" }` | Missing or oversized body |
-| 405 | `{ "error": "bad-request" }` | Not a POST |
-| 503 | `{ "error": "not-configured" }` | Secrets not set yet |
-| 500 | `{ "error": "unavailable" }` | `TRIP_DATA` could not be decoded |
-
-Passcodes are compared ignoring case and extra spaces. Every response is `Cache-Control: no-store` and `X-Robots-Tag: noindex`.
+Because the sealed file is public, the passcode is the only protection: use at least six random words (the seal script refuses fewer). Passcodes are compared ignoring case, and spaces, hyphens, dots, plus signs and underscores between words count as the same, so `/london#word-word-word-word-word-word` works as a one-tap link.
 
 ## The page
 
@@ -45,7 +34,7 @@ The audience is family of all ages, mostly on phones. The page is meant to feel 
 
 ### Behaviour
 
-- **Gate:** the server renders only the passcode form. A device that opened the trip before goes straight in (the passcode is kept in `localStorage`; "Forget this device" in the footer clears it). Error copy distinguishes a wrong passcode, a page that isn't set up (503), and no connection.
+- **Gate:** the server renders only the passcode form. A device that opened the trip before goes straight in (the passcode is kept in `localStorage`; "Forget this device" in the footer clears it). Error copy distinguishes a wrong passcode, a page that isn't set up (no sealed file), and no connection.
 - **Before, during, after:** before the trip the first stop is marked "First stop". During it, today's stop (in `localTz`) is highlighted and earlier ones fade. After it, the board says "Welcome home".
 - **Times** in the data carry their own UTC offset. Flight and show times are shown as the local clock time at that place. The live clocks use each `clocks` time zone.
 - **Checklist** ticks are saved per device.
@@ -62,7 +51,8 @@ The audience is family of all ages, mostly on phones. The page is meant to feel 
 | `app/london/sections.tsx` | Crew, itinerary, ticket, boarding passes, checklist, tips, postcards |
 | `app/london/hooks.ts`, `time.ts`, `storage.ts` | Shared clock and reduced-motion hooks, date helpers, safe `localStorage` |
 | `app/london/london.css` | All styles, scoped under `.london` |
-| `app/london/trip-types.ts` | Data shape and the API path |
+| `app/london/trip-types.ts` | Data shape |
+| `app/london/seal.mjs` | Seal and open the trip; shared by the page, `scripts/seal-trip-data.mjs` and the tests |
 
 ### Rules for changes
 
@@ -72,21 +62,14 @@ The audience is family of all ages, mostly on phones. The page is meant to feel 
 
 ## Local preview
 
-The real trip is loaded from `.dev.vars` (git-ignored):
+`npm run dev`, then open `http://localhost:3000/london#<passcode with hyphens>`. With no sealed file, the page says the trip isn't set up yet.
 
-```sh
-node scripts/pack-trip-data.mjs trip-data/trip-data.json --dev-vars "<family passcode>"
-npm run dev   # then open http://localhost:3000/london
-```
+To design with placeholder data, seal `tests/fixtures/demo-trip.json` with a throwaway passcode. Don't commit that sealed file.
 
-With no `.dev.vars`, the API answers 503. To design with placeholder data, pack `tests/fixtures/demo-trip.json` the same way.
+## Updating the trip
 
-## Going live (owner)
+1. Edit `/trip-data/trip-data.json` (git-ignored).
+2. Seal it: `TRIP_PASSCODE="<the family passcode>" node scripts/seal-trip-data.mjs trip-data/trip-data.json`
+3. Commit only `public/london/trip.sealed.json` and deploy as usual.
 
-1. Merge the reviewed pull request. The GitHub deploy workflow publishes the Worker.
-2. In Cloudflare: **Workers & Pages → shrpware-site → Settings → Variables and Secrets → Add**. Choose type **Secret** for both:
-   - `TRIP_PASSCODE`: the family passcode
-   - `TRIP_DATA`: the `gz:…` line printed by `node scripts/pack-trip-data.mjs trip-data/trip-data.json`
-3. Deploy when the dashboard asks, then open `https://shrpware.com/london`.
-
-Secrets survive later deploys from GitHub. To change the trip, edit `trip-data/trip-data.json` locally, pack it again, and replace `TRIP_DATA`. Each secret is capped at 5 KB; the script warns if the packed data is too large.
+To change the passcode, seal again with the new one and send the family the new link. Devices that saved the old passcode will drop back to the gate on their next visit.

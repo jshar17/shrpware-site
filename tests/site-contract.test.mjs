@@ -347,6 +347,7 @@ test("serves the DeltaTxt installer as a first-party attachment", async () => {
 test("keeps required brand and product assets in the deployable tree", async () => {
   for (const path of [
     "../public/brand/shrpware-wordmark.svg",
+    "../public/london/trip.sealed.json",
     "../public/og-v5.png",
     "../public/apps/waveplume/hero-wave.webp",
     "../public/apps/waveplume/hero-windows-transcript-20260907.webp",
@@ -383,52 +384,29 @@ test("keeps the London page private until the passcode is entered", async () => 
   assert.match(html, /<meta name="robots" content="noindex, nofollow"/);
   // Before the browser checks for a link or a saved passcode, only the gate shell renders.
   assert.match(html, /Opening the trip/);
-  // The server-rendered page is only the gate: no trip data, no secret names.
-  assert.doesNotMatch(html, /TRIP_(PASSCODE|DATA)/);
+  // The server-rendered page is only the gate: no trip data.
   assert.doesNotMatch(html, /Demo Trip|showNight|checklist/);
 
   const sitemap = await (await fetchPath("/sitemap.xml")).text();
   assert.doesNotMatch(sitemap, /\/london/);
 });
 
-test("serves the private London trip only with the family passcode", async () => {
+test("ships the London trip sealed, and only the passcode opens it", async () => {
   const { readFile } = await import("node:fs/promises");
-  const { gzipSync } = await import("node:zlib");
+  const { openTrip, sealTrip } = await import("../app/london/seal.mjs");
   const demo = JSON.parse(await readFile(new URL("./fixtures/demo-trip.json", import.meta.url), "utf8"));
-  const packed = `gz:${gzipSync(Buffer.from(JSON.stringify(demo))).toString("base64")}`;
-  const tripEnv = { ...env, TRIP_PASSCODE: "Tea And Crumpets", TRIP_DATA: packed };
-  const post = (body, useEnv = tripEnv) =>
-    worker.fetch(
-      new Request("https://shrpware.com/london/api/trip", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(body),
-      }),
-      useEnv,
-      ctx,
-    );
 
-  const unconfigured = await post({ passcode: "anything" }, env);
-  assert.equal(unconfigured.status, 503);
-  assert.deepEqual(await unconfigured.json(), { error: "not-configured" });
-
-  const wrong = await post({ passcode: "scones" });
-  assert.equal(wrong.status, 401);
-  assert.equal(wrong.headers.get("cache-control"), "no-store");
-  assert.doesNotMatch(await wrong.text(), /Demo Trip/);
-
-  assert.equal((await post({})).status, 400);
-
-  const get = await worker.fetch(new Request("https://shrpware.com/london/api/trip"), tripEnv, ctx);
-  assert.equal(get.status, 405);
-
+  const sealed = await sealTrip(demo, "tea and crumpets at the palace");
+  assert.ok(sealed.kdf.iterations >= 600_000);
+  assert.doesNotMatch(JSON.stringify(sealed), /Demo Trip|Placeholder/);
   // Case, extra spaces and hyphens (from a /london#word-word link) are forgiven.
-  const right = await post({ passcode: "  tea-and   CRUMPETS " });
-  assert.equal(right.status, 200);
-  assert.equal(right.headers.get("cache-control"), "no-store");
-  assert.match(right.headers.get("x-robots-tag") ?? "", /noindex/);
-  assert.deepEqual(await right.json(), demo);
+  assert.deepEqual(await openTrip(sealed, "  Tea-And-Crumpets   at the PALACE "), demo);
+  assert.equal(await openTrip(sealed, "tea and crumpets"), null);
 
-  const plain = await post({ passcode: "tea and crumpets" }, { ...tripEnv, TRIP_DATA: JSON.stringify(demo) });
-  assert.deepEqual(await plain.json(), demo);
+  // The committed trip is sealed the same way and holds nothing readable.
+  const shipped = JSON.parse(await readFile(new URL("../public/london/trip.sealed.json", import.meta.url), "utf8"));
+  assert.deepEqual(Object.keys(shipped).sort(), ["cipher", "data", "kdf", "v"]);
+  assert.equal(shipped.v, 1);
+  assert.equal(shipped.cipher.name, "AES-GCM");
+  assert.ok(shipped.kdf.iterations >= 600_000);
 });

@@ -2,9 +2,8 @@
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
 import { downloads } from "../app/lib/site";
-import { handleTripRequest, TRIP_API_PATH, type TripEnv } from "./trip";
 
-interface Env extends TripEnv {
+interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
   IMAGES: {
     input(stream: ReadableStream): {
@@ -139,11 +138,6 @@ const worker = {
     // Keep it working even though the canonical policy moved into the app router.
     if (url.pathname === "/privacy.html") {
       return withSecurityHeaders(Response.redirect(new URL("/apps/waveplume/privacy", request.url), 301), url);
-    }
-
-    // Private family-trip data behind the /london passcode. Never cached or indexed.
-    if (url.pathname === TRIP_API_PATH) {
-      return withSecurityHeaders(await handleTripRequest(request, env), url);
     }
 
     if (url.pathname === downloads.deltatxt.path) {

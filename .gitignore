@@ -44,6 +44,6 @@ yarn-error.log*
 # typescript incremental build cache
 *.tsbuildinfo
 
-# private London trip data (served from Worker secrets; see docs/LONDON-TRIP-PAGE.md)
+# private London trip data: only the sealed file in public/london is committed (see docs/LONDON-TRIP-PAGE.md)
 .dev.vars*
 /trip-data/

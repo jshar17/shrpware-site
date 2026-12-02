@@ -9,7 +9,8 @@ import { Bus, Skyline, Stars } from "./Skyline";
 import { DepartureBoard, GateBoard } from "./SplitFlap";
 import { forgetStored, readStored, writeStored } from "./storage";
 import { at, clockIn, fullDate, longDay, placeTime, splitDuration, todayIn, wallDate, wallTime } from "./time";
-import { TRIP_API_PATH, type TripData, type TripDay, type TripError, type TripMoment } from "./trip-types";
+import { openTrip, SEALED_TRIP_PATH, type SealedTrip } from "./seal.mjs";
+import type { TripData, TripDay, TripMoment } from "./trip-types";
 
 const PASSCODE_KEY = "london-trip-passcode";
 const TRIP_KEY = "london-trip-data";
@@ -24,29 +25,19 @@ const PROBLEMS: Record<Problem, string> = {
   unavailable: "The trip details couldn't be loaded. Try again in a minute.",
 };
 
+/** Fetch the sealed trip and open it with the passcode, entirely in the browser. */
 async function requestTrip(passcode: string): Promise<{ trip: TripData } | { problem: Problem }> {
-  let response: Response;
+  let sealed: SealedTrip;
   try {
-    response = await fetch(TRIP_API_PATH, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ passcode }),
-      cache: "no-store",
-    });
+    const response = await fetch(SEALED_TRIP_PATH, { cache: "no-cache" });
+    if (response.status === 404) return { problem: "setup" };
+    if (!response.ok) return { problem: "unavailable" };
+    sealed = (await response.json()) as SealedTrip;
   } catch {
     return { problem: "offline" };
   }
-  if (response.ok) {
-    try {
-      return { trip: (await response.json()) as TripData };
-    } catch {
-      return { problem: "unavailable" };
-    }
-  }
-  const body = (await response.json().catch(() => null)) as TripError | null;
-  if (response.status === 401 || body?.error === "bad-passcode") return { problem: "wrong" };
-  if (response.status === 503) return { problem: "setup" };
-  return { problem: "unavailable" };
+  const trip = (await openTrip(sealed, passcode)) as TripData | null;
+  return trip ? { trip } : { problem: "wrong" };
 }
 
 function cachedTrip(): TripData | null {
@@ -114,6 +105,17 @@ export default function LondonTrip() {
     return () => {
       cancelled = true;
     };
+  }, []);
+
+  // Tapping the family link while /london is already open only changes the
+  // #passcode part, which doesn't reload the page. Reload so the code above
+  // picks it up.
+  useEffect(() => {
+    function onHash() {
+      if (window.location.hash.length > 1) window.location.reload();
+    }
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
   async function unlock(passcode: string) {
