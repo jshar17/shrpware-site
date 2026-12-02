@@ -44,6 +44,7 @@ test("renders every public content route", async () => {
     "/support",
     "/press",
     "/splash",
+    "/london",
   ];
 
   for (const route of routes) {
@@ -346,6 +347,7 @@ test("serves the DeltaTxt installer as a first-party attachment", async () => {
 test("keeps required brand and product assets in the deployable tree", async () => {
   for (const path of [
     "../public/brand/shrpware-wordmark.svg",
+    "../public/london/trip.sealed.json",
     "../public/og-v5.png",
     "../public/apps/waveplume/hero-wave.webp",
     "../public/apps/waveplume/hero-windows-transcript-20260907.webp",
@@ -373,4 +375,38 @@ test("keeps required brand and product assets in the deployable tree", async () 
   ]) {
     await access(new URL(path, import.meta.url));
   }
+});
+
+test("keeps the London page private until the passcode is entered", async () => {
+  const response = await fetchPath("/london", { headers: { accept: "text/html" } });
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /<meta name="robots" content="noindex, nofollow"/);
+  // Before the browser checks for a link or a saved passcode, only the gate shell renders.
+  assert.match(html, /Opening the trip/);
+  // The server-rendered page is only the gate: no trip data.
+  assert.doesNotMatch(html, /Demo Trip|showNight|checklist/);
+
+  const sitemap = await (await fetchPath("/sitemap.xml")).text();
+  assert.doesNotMatch(sitemap, /\/london/);
+});
+
+test("ships the London trip sealed, and only the passcode opens it", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { openTrip, sealTrip } = await import("../app/london/seal.mjs");
+  const demo = JSON.parse(await readFile(new URL("./fixtures/demo-trip.json", import.meta.url), "utf8"));
+
+  const sealed = await sealTrip(demo, "tea and crumpets at the palace");
+  assert.ok(sealed.kdf.iterations >= 600_000);
+  assert.doesNotMatch(JSON.stringify(sealed), /Demo Trip|Placeholder/);
+  // Case, extra spaces and hyphens (from a /london#word-word link) are forgiven.
+  assert.deepEqual(await openTrip(sealed, "  Tea-And-Crumpets   at the PALACE "), demo);
+  assert.equal(await openTrip(sealed, "tea and crumpets"), null);
+
+  // The committed trip is sealed the same way and holds nothing readable.
+  const shipped = JSON.parse(await readFile(new URL("../public/london/trip.sealed.json", import.meta.url), "utf8"));
+  assert.deepEqual(Object.keys(shipped).sort(), ["cipher", "data", "kdf", "v"]);
+  assert.equal(shipped.v, 1);
+  assert.equal(shipped.cipher.name, "AES-GCM");
+  assert.ok(shipped.kdf.iterations >= 600_000);
 });

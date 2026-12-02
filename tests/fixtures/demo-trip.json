@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "title": "Demo Trip",
+  "tagline": "Invented placeholder content for tests and local design work.",
+  "localTz": "Asia/Tokyo",
+  "tour": {
+    "name": "Sample Rail Tour",
+    "dates": "Mon Oct 13 – Sat Oct 18",
+    "hotelArea": "A placeholder neighborhood."
+  },
+  "countdown": {
+    "label": "Off we go",
+    "at": "2031-10-11T09:15:00-07:00",
+    "since": "2031-01-02"
+  },
+  "moments": [
+    {
+      "label": "Arrival",
+      "at": "2031-10-12T13:40:00+09:00"
+    },
+    {
+      "label": "Show time",
+      "at": "2031-10-15T18:00:00+09:00"
+    }
+  ],
+  "clocks": [
+    {
+      "label": "Home",
+      "tz": "America/Los_Angeles"
+    },
+    {
+      "label": "Away",
+      "tz": "Asia/Tokyo"
+    }
+  ],
+  "crew": [
+    {
+      "names": "Traveler A & B"
+    },
+    {
+      "names": "Traveler C",
+      "note": "placeholder"
+    }
+  ],
+  "flights": [
+    {
+      "who": "Everyone",
+      "label": "Outbound",
+      "flight": "Sample Air 1, nonstop",
+      "from": "AAA",
+      "to": "BBB",
+      "depart": "2031-10-11T09:15:00-07:00",
+      "arrive": "2031-10-12T13:40:00+09:00"
+    },
+    {
+      "who": "Traveler C",
+      "label": "Outbound",
+      "flight": "Arrives separately",
+      "to": "BBB",
+      "arrive": "2031-10-12T16:00:00+09:00"
+    }
+  ],
+  "days": [
+    {
+      "date": "2031-10-11",
+      "kind": "travel",
+      "title": "Departure",
+      "summary": "Placeholder travel day.",
+      "plans": [
+        {
+          "time": "9:15 AM",
+          "label": "Depart",
+          "tag": "booked"
+        }
+      ]
+    },
+    {
+      "date": "2031-10-12",
+      "kind": "free",
+      "title": "Arrival",
+      "summary": "Placeholder free day.",
+      "plans": [
+        {
+          "label": "A museum?",
+          "tag": "idea"
+        }
+      ]
+    },
+    {
+      "date": "2031-10-13",
+      "kind": "tour",
+      "tourDay": 1,
+      "title": "Tour day one",
+      "summary": "Placeholder tour day."
+    },
+    {
+      "date": "2031-10-15",
+      "kind": "show",
+      "tourDay": 3,
+      "title": "Show night",
+      "summary": "Placeholder show night.",
+      "plans": [
+        {
+          "time": "6:00 PM",
+          "label": "The show",
+          "tag": "booked"
+        },
+        {
+          "label": "Add-on",
+          "tag": "option"
+        }
+      ]
+    }
+  ],
+  "showNight": {
+    "name": "The Sample Show",
+    "date": "2031-10-15T18:00:00+09:00",
+    "venue": "Sample Hall",
+    "address": "1 Example Street",
+    "seats": "Row K",
+    "notes": [
+      "Arrive early."
+    ]
+  },
+  "checklist": [
+    {
+      "id": "demo",
+      "label": "Pack",
+      "detail": "Placeholder.",
+      "url": "https://example.com/"
+    }
+  ],
+  "tips": [
+    {
+      "title": "Tip",
+      "body": "Placeholder.",
+      "source": "Demo"
+    }
+  ],
+  "picks": [
+    {
+      "name": "Somewhere fun",
+      "blurb": "Placeholder.",
+      "area": "Central",
+      "url": "https://example.com/"
+    }
+  ],
+  "notes": "Demo data only."
+}
