@@ -43,3 +43,7 @@ yarn-error.log*
 
 # typescript incremental build cache
 *.tsbuildinfo
+
+# private London trip data (served from Worker secrets; see docs/LONDON-TRIP-PAGE.md)
+.dev.vars*
+/trip-data/

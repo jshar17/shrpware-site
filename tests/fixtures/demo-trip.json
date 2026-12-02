@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "title": "Demo Trip",
+  "tagline": "Placeholder content for tests and local design work.",
+  "tour": {
+    "name": "Sample Tour",
+    "dates": "Sun Jun 6 – Sun Jun 13",
+    "hotelArea": "Somewhere central"
+  },
+  "countdown": {
+    "label": "Wheels up",
+    "at": "2030-06-04T20:50:00-05:00",
+    "since": "2029-10-03"
+  },
+  "moments": [
+    {
+      "label": "Touchdown",
+      "at": "2030-06-05T12:10:00+01:00"
+    }
+  ],
+  "clocks": [
+    {
+      "label": "Dallas",
+      "tz": "America/Chicago"
+    },
+    {
+      "label": "London",
+      "tz": "Europe/London"
+    }
+  ],
+  "crew": [
+    {
+      "names": "Traveler A & B"
+    },
+    {
+      "names": "Traveler C & D",
+      "note": "with two kids"
+    }
+  ],
+  "flights": [
+    {
+      "who": "Everyone",
+      "label": "Outbound",
+      "flight": "Sample 100, nonstop",
+      "from": "DFW",
+      "to": "LHR",
+      "depart": "2030-06-04T20:50:00-05:00",
+      "arrive": "2030-06-05T12:10:00+01:00"
+    }
+  ],
+  "days": [
+    {
+      "date": "2030-06-04",
+      "kind": "travel",
+      "title": "Wheels up",
+      "summary": "Overnight flight.",
+      "plans": [
+        {
+          "time": "8:50 PM",
+          "label": "Depart",
+          "tag": "booked"
+        }
+      ]
+    },
+    {
+      "date": "2030-06-05",
+      "kind": "free",
+      "title": "Arrival",
+      "summary": "Free afternoon.",
+      "plans": [
+        {
+          "label": "A museum?",
+          "tag": "idea"
+        }
+      ]
+    },
+    {
+      "date": "2030-06-06",
+      "kind": "tour",
+      "tourDay": 1,
+      "title": "Tour day one",
+      "summary": "Meet the group."
+    },
+    {
+      "date": "2030-06-07",
+      "kind": "show",
+      "tourDay": 2,
+      "title": "Show night",
+      "summary": "Theatre tonight.",
+      "plans": [
+        {
+          "time": "7:30 PM",
+          "label": "The show",
+          "tag": "booked"
+        },
+        {
+          "label": "Add-on",
+          "tag": "option"
+        }
+      ]
+    }
+  ],
+  "showNight": {
+    "name": "The Sample Show",
+    "date": "2030-06-07T19:30:00+01:00",
+    "venue": "Sample Theatre",
+    "address": "1 Example Street",
+    "seats": "Row A",
+    "notes": [
+      "Arrive early."
+    ]
+  },
+  "checklist": [
+    {
+      "id": "demo",
+      "label": "Pack",
+      "detail": "Layers.",
+      "url": "https://example.com/"
+    }
+  ],
+  "tips": [
+    {
+      "title": "Tip",
+      "body": "Placeholder.",
+      "source": "Demo"
+    }
+  ],
+  "picks": [
+    {
+      "name": "Somewhere fun",
+      "blurb": "Placeholder.",
+      "area": "Central",
+      "url": "https://example.com/"
+    }
+  ],
+  "notes": "Demo data only."
+}

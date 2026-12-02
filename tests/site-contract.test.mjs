@@ -374,3 +374,45 @@ test("keeps required brand and product assets in the deployable tree", async () 
     await access(new URL(path, import.meta.url));
   }
 });
+
+test("serves the private London trip only with the family passcode", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { gzipSync } = await import("node:zlib");
+  const demo = JSON.parse(await readFile(new URL("./fixtures/demo-trip.json", import.meta.url), "utf8"));
+  const packed = `gz:${gzipSync(Buffer.from(JSON.stringify(demo))).toString("base64")}`;
+  const tripEnv = { ...env, TRIP_PASSCODE: "Tea And Crumpets", TRIP_DATA: packed };
+  const post = (body, useEnv = tripEnv) =>
+    worker.fetch(
+      new Request("https://shrpware.com/london/api/trip", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+      }),
+      useEnv,
+      ctx,
+    );
+
+  const unconfigured = await post({ passcode: "anything" }, env);
+  assert.equal(unconfigured.status, 503);
+  assert.deepEqual(await unconfigured.json(), { error: "not-configured" });
+
+  const wrong = await post({ passcode: "scones" });
+  assert.equal(wrong.status, 401);
+  assert.equal(wrong.headers.get("cache-control"), "no-store");
+  assert.doesNotMatch(await wrong.text(), /Demo Trip/);
+
+  assert.equal((await post({})).status, 400);
+
+  const get = await worker.fetch(new Request("https://shrpware.com/london/api/trip"), tripEnv, ctx);
+  assert.equal(get.status, 405);
+
+  // Case and extra spaces are forgiven so the family can type it on a phone.
+  const right = await post({ passcode: "  tea and   CRUMPETS " });
+  assert.equal(right.status, 200);
+  assert.equal(right.headers.get("cache-control"), "no-store");
+  assert.match(right.headers.get("x-robots-tag") ?? "", /noindex/);
+  assert.deepEqual(await right.json(), demo);
+
+  const plain = await post({ passcode: "tea and crumpets" }, { ...tripEnv, TRIP_DATA: JSON.stringify(demo) });
+  assert.deepEqual(await plain.json(), demo);
+});
