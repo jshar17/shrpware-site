@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* One theme for every page: the navy ground, cyan/purple product accents, and
+/* One theme for every page: the navy ground, cyan/purple/pink product accents, and
    Space Grotesk display type introduced on the homepage. Product pages switch
    the accent with data-accent on the shell. */
 :root {
@@ -21,6 +21,7 @@
   --font-mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
 }
 [data-accent="deltatxt"] { --accent: #c4baff; --accent-ink: #14112b; --accent-soft: #c4baff14; --accent-line: #c4baff40; }
+[data-accent="phlox"] { --accent: #ffb3d6; --accent-ink: #2b1120; --accent-soft: #ffb3d614; --accent-line: #ffb3d640; }
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -212,6 +213,7 @@ a.store-button-primary:hover { background: color-mix(in srgb, var(--accent) 78%,
 .article-body li + li { margin-top: 8px; }
 .article-body .comparison-table { margin-block: 0 72px; }
 .callout { margin: 50px 0; padding: 25px 28px; border-left: 3px solid var(--accent); border-radius: 0 12px 12px 0; background: var(--accent-soft); color: var(--ink) !important; }
+.article-body > .callout:first-child { margin-top: 0; }
 .release-entry { border-top: 1px solid var(--line); padding-top: 34px; }
 
 /* Guide figures and the on-this-page nav. Used by /apps/deltatxt/guide, whose

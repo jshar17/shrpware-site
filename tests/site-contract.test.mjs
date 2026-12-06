@@ -34,6 +34,8 @@ test("renders every public content route", async () => {
     "/apps/deltatxt/support",
     "/apps/deltatxt/privacy",
     "/apps/deltatxt/changelog",
+    "/apps/phlox/privacy",
+    "/apps/phlox/support",
     "/use-cases/offline-meeting-transcription",
     "/use-cases/python-ide-debugger",
     "/use-cases/find-replace-text-files",
@@ -257,6 +259,38 @@ test("preserves the legacy WavePlume privacy URL used by App Store Connect", asy
   const response = await fetchPath("/privacy.html");
   assert.equal(response.status, 301);
   assert.match(response.headers.get("location") ?? "", /\/apps\/waveplume\/privacy$/);
+});
+
+test("preserves the legacy Phlox URLs used by App Store Connect", async () => {
+  for (const [legacy, page] of [
+    ["/phlox/privacy.html", "/apps/phlox/privacy"],
+    ["/phlox/support.html", "/apps/phlox/support"],
+  ]) {
+    const response = await fetchPath(legacy);
+    assert.equal(response.status, 301, legacy);
+    assert.equal(response.headers.get("location"), `https://shrpware.com${page}`, legacy);
+  }
+});
+
+test("publishes the Phlox privacy policy and support page", async () => {
+  // App Review opens the privacy policy and reads it against the listing's
+  // "Data Not Collected" label and the tip jar.
+  const privacyHtml = await fetchProse("/apps/phlox/privacy");
+  assert.match(privacyHtml, /Phlox, by Shrpware LLC\. Last updated December 6, 2026\./);
+  assert.match(privacyHtml, /Phlox doesn’t collect, store or share any of your data/);
+  assert.match(privacyHtml, /every edition of it published by Shrpware LLC on the App Store/);
+  assert.match(privacyHtml, /Tips are processed entirely by Apple/);
+  assert.match(privacyHtml, /href="https:\/\/www\.apple\.com\/legal\/privacy\/"/);
+  assert.match(privacyHtml, /mailto:support@shrpware\.com/);
+
+  const supportHtml = await fetchProse("/apps/phlox/support");
+  assert.match(supportHtml, /A little falling-block game, by Shrpware LLC\./);
+  assert.match(supportHtml, /mailto:support@shrpware\.com/);
+  assert.match(supportHtml, /Settings → Personalize/);
+
+  // Phlox is not released yet, so it stays off the homepage and out of the sitemap.
+  assert.doesNotMatch(await fetchProse("/"), /Phlox/);
+  assert.doesNotMatch(await (await fetchPath("/sitemap.xml")).text(), /phlox/);
 });
 
 test("canonicalizes the DeltaTxt shortcut, HTTP, and www hosts", async () => {
