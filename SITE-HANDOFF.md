@@ -53,6 +53,7 @@ This repository is public. Never commit secrets, private operations material, si
 - `app/apps/waveplume/page.tsx` — WavePlume product page.
 - `app/apps/deltatxt/page.tsx` — DeltaTxt product page.
 - `app/apps/*/{support,privacy,changelog}/page.tsx` — product documentation pages.
+- `app/apps/phlox/{privacy,support}/page.tsx` — privacy policy and support for the Phlox iPhone game. Phlox has no product page yet and stays off the homepage and sitemap until it is released.
 - `app/use-cases/*/page.tsx` — search-oriented use-case pages.
 - `app/compare/*/page.tsx` — product comparison pages.
 - `app/press/page.tsx` — press kit.
@@ -62,7 +63,7 @@ This repository is public. Never commit secrets, private operations material, si
 ### Shared behavior
 
 - `app/components/SiteHeader.tsx` and `SiteFooter.tsx` — global navigation.
-- `app/components/PageShell.tsx` — shared interior-page shell. Pass `accent="waveplume"` or `accent="deltatxt"` so the page picks up that product's colour (cyan or purple); the theme tokens live at the top of `app/globals.css`.
+- `app/components/PageShell.tsx` — shared interior-page shell. Pass `accent="waveplume"`, `accent="deltatxt"` or `accent="phlox"` so the page picks up that product's colour (cyan, purple or pink); the theme tokens live at the top of `app/globals.css`.
 - `app/components/SeoLanding.tsx` — shared use-case/comparison layout.
 - `app/components/SafeLink.tsx` — stable link implementation.
 - `app/components/ScreenshotGallery.tsx` — product screenshot grid and lightbox.
@@ -88,6 +89,8 @@ Use `SafeLink` or a native `<a>`. Do not convert links to `next/link` without fi
 All public product destinations should use a first-party path such as `/go/deltatxt-store`. Add or change the external destination in `app/lib/site.ts`; do not scatter store or installer URLs through page components.
 
 The Worker-level `/privacy.html` redirect is a separate compatibility route. App Store Connect has that URL on file for the live WavePlume app, so it must continue returning 301 to `/apps/waveplume/privacy`.
+
+The Worker also returns 301 from `/phlox/privacy.html` and `/phlox/support.html` to `/apps/phlox/privacy` and `/apps/phlox/support`. Those were the first URLs given to App Store Connect for both Phlox editions; keep them.
 
 ### Screenshot enlargement is intentionally limited
 
@@ -175,6 +178,7 @@ Then use `npm run dev` for a visual pass:
 - Gallery controls, backdrop, Escape, and arrow keys work; Tab does not escape the open lightbox; selecting the image zooms to 1:1 and pans.
 - Store and download buttons reach the expected first-party `/go/...` routes.
 - `/privacy.html` redirects to `/apps/waveplume/privacy`.
+- `/phlox/privacy.html` and `/phlox/support.html` redirect to `/apps/phlox/privacy` and `/apps/phlox/support`.
 - Copy is readable and not clipped or overflowing.
 - No console errors appear during navigation or gallery use.
 

@@ -4,7 +4,7 @@ import { LandingMotion } from "./LandingMotion";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
 
-export type Accent = "waveplume" | "deltatxt";
+export type Accent = "waveplume" | "deltatxt" | "phlox";
 
 export function PageShell({ children, accent }: { children: ReactNode; accent?: Accent }) {
   return (

@@ -11,6 +11,7 @@ This public repository is the source of truth for [shrpware.com](https://shrpwar
 - Use `SafeLink` or a native `<a>` for links. Do not replace them with `next/link`; vinext client-side link interception previously caused valid links to stop navigating.
 - Keep outbound product links behind `/go/[slug]` and define their destinations and release gates in `app/lib/site.ts`.
 - Preserve the Worker-level `/privacy.html` redirect. App Store Connect has that legacy URL on file for the live WavePlume app.
+- Preserve the Worker-level `/phlox/privacy.html` and `/phlox/support.html` redirects. They were the first URLs App Store Connect had for Phlox.
 - Only product-page screenshot sections use `ScreenshotGallery`. Hero, homepage, and use-case artwork stays static unless the product direction changes.
 - Never publish an installer until its Authenticode signature and clean-machine behavior have been verified. Prefer versioned download filenames instead of overwriting a live object.
 - Do not commit `.env*`, Wrangler state, build output, credentials, or unsigned installer binaries.

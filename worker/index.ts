@@ -19,6 +19,11 @@ interface ExecutionContext {
   passThroughOnException(): void;
 }
 
+const phloxLegacyPaths: Record<string, string> = {
+  "/phlox/privacy.html": "/apps/phlox/privacy",
+  "/phlox/support.html": "/apps/phlox/support",
+};
+
 function redirect(url: URL, status = 308): Response {
   return new Response(null, {
     status,
@@ -138,6 +143,13 @@ const worker = {
     // Keep it working even though the canonical policy moved into the app router.
     if (url.pathname === "/privacy.html") {
       return withSecurityHeaders(Response.redirect(new URL("/apps/waveplume/privacy", request.url), 301), url);
+    }
+
+    // App Store Connect first listed these URLs for both Phlox editions. Keep them
+    // working after the listings move to /apps/phlox, so no older link breaks.
+    const phloxPage = phloxLegacyPaths[url.pathname];
+    if (phloxPage) {
+      return withSecurityHeaders(Response.redirect(new URL(phloxPage, request.url), 301), url);
     }
 
     if (url.pathname === downloads.deltatxt.path) {
