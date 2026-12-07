@@ -8,7 +8,7 @@ import "./splash.css";
 // sitemap and search results.
 export const metadata: Metadata = {
   title: { absolute: "Everything from ShrpWare" },
-  description: "Three Phase Lab, the Planning Standards Academy, Grid Watch and the ShrpWare store in one place.",
+  description: "Three Phase Lab, the Planning Standards Academy, the PSS/E Command Academy, Grid Watch and the ShrpWare store in one place.",
   alternates: { canonical: "/splash" },
   robots: { index: false, follow: true },
 };
@@ -34,6 +34,16 @@ const places: Place[] = [
     glyph: (
       // the academy's logo: a mortarboard, its tassel amber
       <svg viewBox="0 0 48 48"><rect width="48" height="48" rx="14" fill="#2a2346" /><path d="M7 19.5 24 12l17 7.5L24 27 7 19.5Z" fill="none" stroke="#f3eefc" strokeWidth="3" strokeLinejoin="round" /><path d="M14.5 23.2v6.6c0 2.9 4.3 5 9.5 5s9.5-2.1 9.5-5v-6.6" fill="none" stroke="#b8a9e6" strokeWidth="2.4" strokeLinecap="round" /><path d="M38 21v7.5" stroke="#f3eefc" strokeWidth="2" strokeLinecap="round" /><circle cx="38" cy="31" r="3.4" fill="#ffc24d" /></svg>
+    ),
+  },
+  {
+    name: "PSS/E Command Academy",
+    href: "https://lab.shrpware.com/psse/",
+    shown: "lab.shrpware.com/psse",
+    text: "PSS/E's Python commands for engineers new to them, each with a picture to play with and the answer PSS/E gave. Two courses so far, and a map of the menus.",
+    glyph: (
+      // the academy's logo, as its header draws it: a prompt, and a bus bar in amber
+      <svg viewBox="0 0 48 48"><rect width="48" height="48" rx="14" fill="#10282c" /><path d="M9 15.5 19 24 9 32.5" fill="none" stroke="#e9f6f3" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" /><path d="M25 24h9" stroke="#5fd3bc" strokeWidth="2.6" strokeLinecap="round" /><rect x="33.5" y="9" width="5" height="30" rx="2.5" fill="#ffc24d" /><circle cx="25" cy="24" r="2.4" fill="#5fd3bc" /></svg>
     ),
   },
   {
@@ -72,7 +82,7 @@ export default function SplashPage() {
 
         <main className="splash-main">
           <h1>Everything<br /><span>from ShrpWare.</span></h1>
-          <p className="splash-lede">Power system simulators, planning courses, a tracker for the Texas grid, and the apps.</p>
+          <p className="splash-lede">Power system simulators, planning and PSS/E courses, a tracker for the Texas grid, and the apps.</p>
           <ul className="splash-grid">
             {places.map((p) => {
               const inner = (

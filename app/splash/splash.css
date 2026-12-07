@@ -15,6 +15,8 @@
 .splash h1 span { color: var(--muted); }
 .splash-lede { margin: 18px 0 0; max-width: 34em; font-size: 18px; line-height: 1.5; }
 .splash-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 52px 0 0; padding: 0; list-style: none; }
+/* an odd card out at the end takes the whole row, so no row is left half empty */
+.splash-grid > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .splash-card { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 6px 20px; align-items: start; height: 100%; padding: 24px 24px 22px; border: 1px solid var(--line); border-radius: 16px;
   background: linear-gradient(180deg, var(--panel-strong), var(--panel)); transition: border-color .18s, transform .18s, background .18s; }
 .splash-card:hover { border-color: var(--accent-line); transform: translateY(-2px); background: linear-gradient(180deg, #13233a, var(--panel)); }
