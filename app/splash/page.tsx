@@ -61,7 +61,7 @@ const places: Place[] = [
     href: "/#apps",
     shown: "shrpware.com",
     internal: true,
-    text: "WavePlume, private meeting transcription, and DeltaTxt, a code editor for compare and merge. For Mac and Windows.",
+    text: "WavePlume, private meeting transcription for Mac, Windows and iPhone, and DeltaTxt, a code editor for Mac and Windows.",
     glyph: (
       // ShrpWare's own mark (public/favicon.svg)
       <img src="/favicon.svg" alt="" width={64} height={64} />

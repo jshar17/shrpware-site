@@ -1,6 +1,6 @@
 # ShrpWare launch and growth kit
 
-Updated: August 19, 2026
+Updated: December 31, 2026 (WavePlume iPhone availability and privacy wording; desktop launch drafts retained)
 
 This package stays product-focused. It does not use a founder biography, personal photographs, or a “maker story.”
 
@@ -24,7 +24,7 @@ Apple approved 0.3.3 on September 25, 2026, and the Mac App Store listing sells 
 
 ### ShrpWare
 
-Focused, local-first desktop software for people who want capable tools, local control, and less noise.
+Focused, local-first software for people who want capable tools, local control, and less noise.
 
 ### WavePlume
 
@@ -32,11 +32,12 @@ Primary promise: Private meeting transcripts without a bot in the room.
 
 Proof points:
 
-- Records system audio and microphone locally.
-- Transcribes locally with Whisper.
-- No account or recurring subscription.
-- $14.99 one time, with a 14-day Windows trial.
-- macOS and Windows.
+- Records system audio and microphone locally on desktop; records via the microphone on iPhone.
+- Transcribes on-device: Whisper on desktop and iOS 18–25, Apple speech recognition on iOS 26.
+- No WavePlume account or recurring subscription.
+- $14.99 one time on Mac and Windows, with a 14-day Windows trial; iPhone is a separate $9.99 purchase.
+- Online summaries on Mac and iPhone are optional and require the user's permission. On-device summaries on iPhone require compatible hardware and software; older iPhones need Groq and the user's own API key to summarize.
+- iPhone App Store destination: the site's /go/waveplume-iphone route.
 
 Best audiences:
 
@@ -68,13 +69,13 @@ Best audiences:
 
 ### WavePlume short description
 
-Record and transcribe meetings locally with Whisper—no bot, cloud upload, account, or subscription.
+Record and transcribe meetings on your device. No meeting bot, WavePlume account, or subscription. Online summaries are optional.
 
-### WavePlume long description
+### WavePlume desktop long description
 
 WavePlume turns meetings into searchable local transcripts without adding a bot to the call. Record system audio, your microphone, or both; transcribe on your computer with Whisper; and keep sessions in folders you control.
 
-Use the searchable session library to return to the useful moment later. Meeting audio is not uploaded to a cloud transcription service. Optional network access is used for actions such as downloading a Whisper model or connecting Webex schedule information.
+Use the searchable session library to return to the useful moment later. Meeting audio is not uploaded to a cloud transcription service. Optional network access is used for actions such as downloading a Whisper model, connecting Webex schedule information, or sending a transcript to an online summary service you choose and authorize.
 
 - Local audio recording and transcription
 - No meeting bot
@@ -105,7 +106,7 @@ Scripts and external interpreters run with your Windows permissions. Review thir
 
 ## Launch posts
 
-Use one launch at a time. Reply to questions for the first several hours, but never manufacture votes, reviews, or testimonials.
+Use one launch at a time. The WavePlume launch drafts below describe the desktop editions; the iPhone edition has its own App Store listing and separate $9.99 price. Reply to questions for the first several hours, but never manufacture votes, reviews, or testimonials.
 
 ### Product Hunt — WavePlume
 

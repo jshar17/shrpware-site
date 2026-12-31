@@ -8,6 +8,7 @@ export async function GET(
   const destination = outboundDestinations[slug];
   const releaseBlocked =
     (slug === "waveplume-trial" && !releaseStatus.waveplumeTrialReady) ||
+    (slug === "waveplume-iphone" && !releaseStatus.waveplumeIphoneReady) ||
     (slug === "deltatxt-mac-store" && !releaseStatus.deltaMacStoreReady) ||
     (slug === "deltatxt-store" && !releaseStatus.deltaStoreReady);
 
