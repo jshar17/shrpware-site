@@ -67,7 +67,9 @@ test("identifies Shrpware LLC as the legal operator and product publisher", asyn
 
   const waveplumeHtml = await fetchProse("/apps/waveplume");
   const waveplumeSoftware = JSON.parse(waveplumeHtml.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
-  assert.equal(waveplumeSoftware.publisher.name, "Shrpware LLC");
+  for (const edition of waveplumeSoftware["@graph"]) {
+    assert.equal(edition.publisher.name, "Shrpware LLC");
+  }
 
   const deltatxtHtml = await fetchProse("/apps/deltatxt");
   const deltatxtSoftware = JSON.parse(deltatxtHtml.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
@@ -212,12 +214,40 @@ test("shows the current WavePlume Mac and Windows galleries and platform-specifi
   assert.doesNotMatch(html, /screenshots and detailed controls on this page show the Windows edition/);
   assert.match(html, /go\/waveplume-mac/);
   assert.match(html, /go\/waveplume-windows/);
+  assert.match(html, /go\/waveplume-iphone/);
   for (const feature of ["record", "transcript", "library", "edit"]) {
     assert.match(html, new RegExp(`windows-${feature}-20260907\\.webp`));
   }
   for (const shot of ["ready", "transcript", "summary", "sessions", "settings"]) {
     assert.match(html, new RegExp(`mac-${shot}-20261022\\.webp`));
   }
+});
+
+test("publishes the iPhone edition separately and describes optional online summaries accurately", async () => {
+  const product = await fetchProse("/apps/waveplume");
+  assert.match(product, /Recording and transcription stay on your device\. Online summaries are optional\./);
+  assert.match(product, /iPhone App Store/);
+  assert.match(product, /WavePlume: Meeting Notes · \$9\.99 once/);
+  assert.match(product, /iOS 18 or later/);
+  assert.match(product, /Apple’s on-device speech recognition on iOS 26/);
+  assert.match(product, /optional online service Groq/);
+  assert.match(product, /asks before sending a transcript/);
+  assert.doesNotMatch(product, /no (meeting bot, )?cloud upload/i);
+  const ld = JSON.parse(product.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+  const [desktop, iphone] = ld["@graph"];
+  assert.equal(desktop.offers.price, "14.99");
+  assert.equal(iphone.name, "WavePlume: Meeting Notes");
+  assert.equal(iphone.offers.price, "9.99");
+  assert.equal(iphone.installUrl, "https://shrpware.com/go/waveplume-iphone");
+  assert.match(iphone.operatingSystem, /iOS 18/);
+
+  const press = await fetchProse("/press");
+  assert.match(press, /Online summaries are optional/);
+  assert.doesNotMatch(press, /without a meeting bot, cloud processing/);
+  assert.match(press, /macOS and Windows: \$14\.99 one-time purchase/);
+  assert.match(press, /iPhone \(iOS 18 or later\): \$9\.99 one-time purchase/);
+  assert.match(await fetchProse("/"), /iPhone <span>·<\/span> \$9\.99 once/);
+  assert.match(await fetchProse("/apps/waveplume/support"), /separate \$9\.99 purchase/);
 });
 
 test("lists 1.5.0 as the current Mac release and 1.2.5 as the Windows release", async () => {
@@ -320,6 +350,7 @@ test("uses first-party, no-referrer outbound redirects", async () => {
     ["/go/waveplume-trial", /WavePlume-Trial-1\.2\.5-Setup\.exe/],
     ["/go/waveplume-mac", /apps\.apple\.com/],
     ["/go/waveplume-windows", /apps\.microsoft\.com/],
+    ["/go/waveplume-iphone", /^https:\/\/apps\.apple\.com\/us\/app\/waveplume-meeting-notes\/id6827295522$/],
     ["/go/deltatxt-mac-store", /apps\.apple\.com\/us\/app\/deltatxt\/id6804090746/],
     ["/go/deltatxt-download", /DeltaTxt-0\.3\.2-setup\.exe/],
     ["/go/deltatxt-store", /apps\.microsoft\.com\/detail\/9P8VKC9NHPBV/],

@@ -132,6 +132,7 @@ After changing shared navigation or labels, check both desktop and narrow/mobile
 Current redirect slugs are:
 
 - `waveplume-mac`
+- `waveplume-iphone`
 - `waveplume-windows`
 - `waveplume-trial`
 - `deltatxt-mac-store`

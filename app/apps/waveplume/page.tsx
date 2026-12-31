@@ -6,7 +6,7 @@ import { links, releaseStatus, site } from "@/app/lib/site";
 
 export const metadata: Metadata = {
   title: "WavePlume — Private on-device AI meeting transcription",
-  description: "Record system audio and your microphone, then transcribe meetings with on-device AI. On Mac, an AI summary is written on your computer too. No bot, cloud upload, account, or subscription.",
+  description: "Record and transcribe meetings on your Mac, Windows PC or iPhone with on-device AI. No meeting bot, account, or subscription. Online summaries are optional.",
   alternates: { canonical: "/apps/waveplume" },
   openGraph: { images: ["/apps/waveplume/hero-windows-transcript-20260907.webp"] },
   twitter: { card: "summary_large_image", images: ["/apps/waveplume/hero-windows-transcript-20260907.webp"] },
@@ -14,15 +14,30 @@ export const metadata: Metadata = {
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  name: "WavePlume",
-  applicationCategory: "BusinessApplication",
-  operatingSystem: "macOS, Windows 10, Windows 11",
-  description: "Private meeting recording with on-device AI transcription (Whisper), and on Mac, on-device AI meeting summaries.",
-  offers: { "@type": "Offer", price: "14.99", priceCurrency: "USD" },
-  publisher: { "@type": "Organization", name: site.legalName, url: site.url },
-  url: "https://shrpware.com/apps/waveplume",
-  image: "https://shrpware.com/apps/waveplume/hero-windows-transcript-20260907.webp",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      name: "WavePlume",
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "macOS, Windows 10, Windows 11",
+      description: "Private meeting recording with on-device AI transcription (Whisper), and on Mac, on-device or optional online meeting summaries.",
+      offers: { "@type": "Offer", price: "14.99", priceCurrency: "USD" },
+      publisher: { "@type": "Organization", name: site.legalName, url: site.url },
+      url: "https://shrpware.com/apps/waveplume",
+      image: "https://shrpware.com/apps/waveplume/hero-windows-transcript-20260907.webp",
+    },
+    ...(releaseStatus.waveplumeIphoneReady ? [{
+      "@type": "SoftwareApplication",
+      name: "WavePlume: Meeting Notes",
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "iOS 18 or later (iPhone)",
+      description: "Meeting recording and on-device transcription on iPhone, with on-device summaries on compatible devices or optional online summaries.",
+      offers: { "@type": "Offer", price: "9.99", priceCurrency: "USD" },
+      publisher: { "@type": "Organization", name: site.legalName, url: site.url },
+      url: "https://shrpware.com/apps/waveplume",
+      installUrl: `${site.url}${links.waveplume.iphone}`,
+    }] : []),
+  ],
 };
 
 const features = [
@@ -62,8 +77,9 @@ function StoreLinks({ compact = false }: { compact?: boolean }) {
   return (
     <div className={`store-link-group${compact ? " store-link-group-compact" : ""}`}>
       <div className="store-actions" aria-label="Get WavePlume">
-        <Link className="store-button store-button-primary" href={links.waveplume.mac}><strong>Mac App Store</strong><i aria-hidden="true">↗</i></Link>
-        <Link className="store-button" href={links.waveplume.windows}><strong>Microsoft Store</strong><i aria-hidden="true">↗</i></Link>
+        <Link className="store-button store-button-primary" href={links.waveplume.mac}><strong>Mac App Store</strong><span>$14.99 once</span><i aria-hidden="true">↗</i></Link>
+        <Link className="store-button" href={links.waveplume.windows}><strong>Microsoft Store</strong><span>$14.99 once</span><i aria-hidden="true">↗</i></Link>
+        {releaseStatus.waveplumeIphoneReady && <Link className="store-button store-button-iphone" href={links.waveplume.iphone}><strong>iPhone App Store</strong><span>WavePlume: Meeting Notes · $9.99 once</span><i aria-hidden="true">↗</i></Link>}
       </div>
       <p className="direct-download">{releaseStatus.waveplumeTrialReady ? <Link href={links.waveplume.trial}>Try 14 days on Windows <span aria-hidden="true">↓</span></Link> : "New Windows trial coming"}</p>
     </div>
@@ -80,23 +96,33 @@ export default function WavePlumePage() {
             <img src="/apps/waveplume/app-assets/png/waveplume-128.png" alt="" />
             <h1>WavePlume</h1>
           </div>
-          <h2>Your meetings, recorded and transcribed by AI on your computer.</h2>
-          <p>Capture the conversation, turn it into searchable text with on-device AI, and on Mac get an AI summary written on your computer too. Keep the files in your own folders. No meeting bot, cloud upload, or subscription.</p>
+          <h2>Your meetings, recorded and transcribed by AI on your device.</h2>
+          <p>Capture the conversation and turn it into searchable text with on-device AI on Mac, Windows, or iPhone. No meeting bot, WavePlume account, or subscription. Recording and transcription stay on your device. Online summaries are optional.</p>
           <StoreLinks />
-          <p className="fine-print">Mac + Windows · $14.99 once</p>
+          <p className="fine-print">Separate purchases for each platform. Prices shown in USD.</p>
         </div>
         <div className="product-hero-debugger product-hero-waveplume-screen"><figure><img src="/apps/waveplume/hero-windows-transcript-20260907.webp" alt="WavePlume on Windows showing a sample meeting transcript with timestamps and editing tools" width={1424} height={861} fetchPriority="high" /></figure></div>
       </section>
 
+      {releaseStatus.waveplumeIphoneReady && <section className="content-section wrap" aria-labelledby="waveplume-iphone">
+        <div className="section-heading" data-arrival><h2 id="waveplume-iphone">WavePlume in your pocket.</h2><p>WavePlume: Meeting Notes for iPhone · iOS 18 or later · $9.99 once</p></div>
+        <div className="feature-card-grid" data-arrival>
+          <article><h3>Record wherever you meet</h3><p>Record with your iPhone microphone, even with the screen locked. Import audio, flag moments, search and edit transcripts, then export your notes. It does not record a call on the same iPhone.</p></article>
+          <article><h3>Transcribe on your iPhone</h3><p>Uses Apple’s on-device speech recognition on iOS 26 in supported languages, or Whisper in English on iOS 18–25 after a one-time model download.</p></article>
+          <article><h3>Summaries when you need them</h3><p>Compatible iPhones (iPhone 15 Pro or later) can summarize on-device using supported settings or WavePlume’s Compact model. On older iPhones, summaries require the optional online service Groq and your own API key; WavePlume asks before sending a transcript.</p></article>
+        </div>
+        <div className="inline-actions"><Link className="button button-primary" href={links.waveplume.iphone}>Get Meeting Notes for iPhone ↗</Link><Link className="text-link" href="/apps/waveplume/privacy">Privacy details →</Link></div>
+      </section>}
+
       <section className="content-section wrap">
-        <div className="section-heading" data-arrival><h2>From conversation to words you can use.</h2></div>
+        <div className="section-heading" data-arrival><h2>From conversation to words you can use on desktop.</h2></div>
         <div className="feature-card-grid" data-arrival>
           {features.map(([title, body]) => <article key={title}><h3>{title}</h3><p>{body}</p></article>)}
         </div>
       </section>
 
       <section className="content-section wrap">
-        <div className="section-heading" data-arrival><h2>The controls behind a useful recording.</h2></div>
+        <div className="section-heading" data-arrival><h2>The controls behind a useful desktop recording.</h2></div>
         <ol className="workflow-list" data-arrival>{capabilities.map(([title, body]) => <li key={title}><h3>{title}</h3><p>{body}</p></li>)}</ol>
       </section>
 
@@ -119,7 +145,7 @@ export default function WavePlumePage() {
           <div className="comparison-row" role="row"><span>Joins the call</span><strong>No</strong><span>Usually</span></div>
           <div className="comparison-row" role="row"><span>Audio processing</span><strong>On your device</strong><span>Remote servers</span></div>
           <div className="comparison-row" role="row"><span>Account required</span><strong>No</strong><span>Usually</span></div>
-          <div className="comparison-row" role="row"><span>Pricing</span><strong>$14.99 once</strong><span>Often recurring</span></div>
+          <div className="comparison-row" role="row"><span>Pricing</span><strong>$14.99 desktop; $9.99 iPhone</strong><span>Often recurring</span></div>
         </div>
         <Link className="text-link" href="/compare/waveplume-vs-cloud-meeting-bots">Read the full comparison →</Link>
       </section>
@@ -127,12 +153,12 @@ export default function WavePlumePage() {
       <section className="faq-section wrap">
         <div className="section-heading" data-arrival><h2>Frequently asked questions.</h2></div>
         <div className="faq-list" data-arrival>
-          <details><summary>Does WavePlume use AI?</summary><p>Yes, on your computer. Transcription uses Whisper, an AI speech-recognition model, on Mac and Windows. On Mac, WavePlume’s built-in AI model also writes meeting summaries on your Mac by default. You can choose Apple Intelligence instead, or an online service with your own key, and the app asks before a transcript leaves your Mac.</p></details>
-          <details><summary>Does WavePlume upload my meeting audio?</summary><p>No. Recording and transcription happen locally. An internet connection is needed to download a selected Whisper model before its first use. On Mac, meeting summaries are also written on your Mac by default; a transcript goes to an online service only if you choose one and agree when the app asks. Optional connected features may also use the network.</p></details>
+          <details><summary>Does WavePlume use AI?</summary><p>Yes, on your device. Transcription uses Whisper on Mac and Windows, and Apple’s on-device speech recognition on iOS 26 or Whisper on iOS 18–25 on iPhone. On Mac, WavePlume’s built-in AI model writes meeting summaries locally by default; you can choose Apple Intelligence or an online service with your own key. On iPhone, local summaries depend on your device and software; Groq is optional and requires your own key. The app asks before sending the transcript to an online summary service.</p></details>
+          <details><summary>Does WavePlume upload my meeting audio?</summary><p>No. Recording and transcription happen locally. An internet connection is needed to download a selected speech model before its first use. On Mac and iPhone, a transcript may go to an online summary service only if you choose one and give permission. Optional connected features and content you choose to share may also use the network. See the <Link href="/apps/waveplume/privacy">privacy policy</Link>.</p></details>
           <details><summary>Can I edit and reuse a transcript?</summary><p>Yes. On Windows, search the transcript, correct its text, and save your changes. Transcription produces text and SRT subtitle files; timestamp links can return you to the source recording when that media is present.</p></details>
           <details><summary>Are the Mac and Windows editions identical?</summary><p>Both provide local recording and Whisper transcription. The screenshots on this page show each edition separately, and the detailed controls listed above describe the Windows edition; platform interfaces and individual tools differ.</p></details>
           <details><summary>Is the trial really 14 days?</summary><p>Yes. The Windows trial gives you 14 days to test the workflow before buying through the Microsoft Store.</p></details>
-          <details><summary>Can I record any meeting?</summary><p>WavePlume can capture system and microphone audio. You are responsible for following the recording and consent laws that apply to you and the people in the meeting.</p></details>
+          <details><summary>Can I record any meeting?</summary><p>Mac and Windows can capture system and microphone audio. WavePlume: Meeting Notes uses your iPhone microphone and cannot record calls on that same iPhone. You are responsible for following the recording and consent laws that apply to you and the people in the meeting.</p></details>
           <details><summary>Where can I get help?</summary><p>Visit <Link href="/apps/waveplume/support">WavePlume support</Link> or email <a href="mailto:support@shrpware.com">support@shrpware.com</a>.</p></details>
         </div>
       </section>

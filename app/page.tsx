@@ -9,7 +9,7 @@ import "./landing.css";
 
 export const metadata: Metadata = {
   title: "Apps with an edge",
-  description: "Independent desktop software for work that matters. Record and transcribe locally with WavePlume. Edit, compare, and debug with DeltaTxt. Mac + Windows. No subscription.",
+  description: "Independent software for work that matters. Record and transcribe locally with WavePlume for Mac, Windows and iPhone. Edit, compare, and debug with DeltaTxt. No subscription.",
   alternates: { canonical: "/" },
 };
 const organizationJsonLd = { "@context": "https://schema.org", "@type": "Organization", name: site.name, legalName: site.legalName, url: site.url, email: site.email, logo: `${site.url}/brand/shrpware-wordmark.svg` };
@@ -34,10 +34,10 @@ export default function Home() {
           <div className="product-story">
             <div className="landing-app-name"><img src="/apps/waveplume/app-assets/png/waveplume-128.png" alt="" width={56} height={56} /><span>WavePlume</span></div>
             <h3>Be in the meeting.<br /><em>Keep every word.</em></h3>
-            <p>Record system audio and your microphone, then turn the conversation into searchable text with local Whisper. No bot in the call. No audio uploaded for transcription.</p>
+            <p>Record meetings and turn the conversation into searchable text with on-device AI on your Mac, Windows PC or iPhone. No bot in the call. No audio uploaded for transcription.</p>
             <AudioSignal />
             <Link className="landing-product-link" href="/apps/waveplume">Explore WavePlume <span aria-hidden="true">↗</span></Link>
-            <p className="landing-product-meta">Mac + Windows <span>·</span> $14.99 once</p>
+            <p className="landing-product-meta">Mac + Windows <span>·</span> $14.99 once<br />iPhone <span>·</span> $9.99 once</p>
           </div>
           <div className="product-stage wave-stage"><img src="/apps/waveplume/hero-windows-transcript-20260907.webp" alt="WavePlume for Windows showing a sample meeting transcript with timestamps and editing tools" width={1424} height={861} loading="lazy" /></div>
         </article>
